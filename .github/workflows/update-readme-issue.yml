@@ -24,10 +24,14 @@ jobs:
     steps:
       - name: Extract tag name
         id: tag
+        # イベント由来の値は式展開で run に埋め込まず、env 経由で渡す。
+        # 式はシェルが解釈する前に文字列として展開されるため、直接埋め込むと
+        # タグ名の中身がシェルの構文として解釈されてしまう。
+        env:
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           # Get the tag name from the workflow run
-          TAG_NAME="${{ github.event.workflow_run.head_branch }}"
-          TAG_NAME="${TAG_NAME#refs/tags/}"
+          TAG_NAME="${HEAD_BRANCH#refs/tags/}"
           echo "name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
 
       # 既定のブランチではなくタグを見る。判断したいのは「このリリースが配る
@@ -56,9 +60,12 @@ jobs:
       - name: Create Issue
         if: steps.check.outputs.needed == 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        # script も同じ理由で env 経由にする（こちらは JavaScript として解釈される）。
+        env:
+          TAG_NAME: ${{ steps.tag.outputs.name }}
         with:
           script: |
-            const tagName = '${{ steps.tag.outputs.name }}';
+            const tagName = process.env.TAG_NAME;
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
