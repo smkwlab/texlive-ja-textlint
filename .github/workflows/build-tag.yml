@@ -3,6 +3,10 @@ on:
   push:
     tags:
       - '*'
+# Default for the build jobs: they only check out the code, and log in to
+# ghcr.io with CR_PAT rather than GITHUB_TOKEN. create-manifests sets its own.
+permissions:
+  contents: read
 jobs:
   build-alpine:
     runs-on: ubuntu-latest
