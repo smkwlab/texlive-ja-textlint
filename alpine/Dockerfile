@@ -1,4 +1,4 @@
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS installer
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS installer
 ENV PATH /usr/local/bin/texlive:$PATH
 # Pin the TeXLive repository to a frozen historic tlnet-final snapshot.
 # Serving the installer tarball, texlive.tlpdb and every package from one host
@@ -58,7 +58,7 @@ RUN tlmgr install \
   lm \
   latexmk
 
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # textlint and friends are installed under /npm, not globally, so their bin
 # directory has to be on PATH for `textlint` to be callable by name (as the
 # debian variant already does).
